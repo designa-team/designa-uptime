@@ -1,7 +1,7 @@
 url: https://canvas.ieec.mx/login/canvas
 status: down
-code: 502
-responseTime: 170
-lastUpdated: 2026-12-05T04:06:25.779Z
+code: 500
+responseTime: 29244
+lastUpdated: 2026-12-06T03:44:45.312Z
 startTime: 2026-05-06T13:09:00.490Z
 generator: Upptime <https://github.com/upptime/upptime>

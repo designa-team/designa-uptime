@@ -1,0 +1,12 @@
+/monitor
+/build/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+.terraform.tfstate.lock.info
+.env
+.DS_Store
+node_modules/

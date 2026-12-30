@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0b1d4e">
+  <title>Monitor Designa</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="warning" viewBox="0 0 24 24"><path d="M12 6v8m0 4v.2"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m7-7-7 7-7-7"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 10a9 9 0 1 0-.8 6M21 4v6h-6"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.75"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h1m-1 11h1"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h7"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Ir al contenido</a>
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <a href="https://designamx.com/"><img src="/designa.svg" width="152" height="44" alt="Designa"></a>
+        <span>Monitor</span>
+        <span id="pilot" hidden>Piloto</span>
+      </div>
+      <div class="tools">
+        <span id="updated"></span>
+        <button class="square" id="reload" aria-label="Actualizar datos" title="Actualizar datos">
+          <svg aria-hidden="true"><use href="#refresh"/></svg><span>Actualizar</span>
+        </button>
+        <button class="square" id="theme" aria-label="Cambiar tema">
+          <svg aria-hidden="true"><use href="#moon"/></svg>
+        </button>
+      </div>
+    </div>
+    <section id="summary" class="wrap" aria-labelledby="headline" aria-live="polite">
+      <div class="health">
+        <svg aria-hidden="true"><use href="#pulse"/></svg>
+        <div>
+          <div class="eyebrow">Estado general</div>
+          <h1 id="headline">Consultando servicios…</h1>
+        </div>
+      </div>
+      <div id="totals" hidden>
+        <dl>
+          <div><dt>Disponibles</dt><dd id="available"></dd></div>
+          <div><dt>Con fallas</dt><dd id="unavailable"></dd></div>
+          <div><dt>Total</dt><dd id="total"></dd></div>
+        </dl>
+        <div id="strip" aria-hidden="true"></div>
+      </div>
+    </section>
+  </header>
+  <main class="wrap" id="main">
+    <noscript>Activa JavaScript para consultar el estado de los servicios.</noscript>
+    <div id="notice" role="alert" hidden></div>
+    <div id="results" hidden>
+      <nav aria-label="Vista del monitor">
+        <button data-view="services" aria-pressed="true">Servicios</button>
+        <button data-view="timeline" aria-pressed="false">Cronología</button>
+      </nav>
+      <section id="services" aria-labelledby="services-title">
+        <div class="section-head">
+          <h2 id="services-title"><span aria-hidden="true">&lt;</span> Servicios <span aria-hidden="true">&gt;</span> <small id="count"></small></h2>
+          <button id="clear" class="action" hidden>Limpiar filtros</button>
+          <button id="collapse" class="action">Contraer todos</button>
+        </div>
+        <div class="filters" role="search" aria-label="Filtros de servicios">
+          <label class="search">
+            <svg aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" id="query" placeholder="Buscar servicio o ID…" aria-label="Buscar servicio o identificador">
+          </label>
+          <label><select id="group" aria-label="Grupo"></select></label>
+          <label><select id="node" aria-label="Nodo"></select></label>
+          <label><select id="status" aria-label="Estado">
+            <option value="">Estado</option>
+            <option value="up">Disponibles</option>
+            <option value="down">Con fallas</option>
+          </select></label>
+        </div>
+        <div class="panel">
+          <div class="columns grid" aria-hidden="true">
+            <span>Servicio</span><span>Nodo</span><span>Latencia</span><span>Disp. 24 h</span><span>Estado</span>
+          </div>
+          <div id="groups"></div>
+          <p class="empty" id="empty" hidden>No hay servicios que coincidan con los filtros.</p>
+        </div>
+      </section>
+      <section id="timeline" aria-labelledby="timeline-title">
+        <div class="section-head"><h2 id="timeline-title"><span aria-hidden="true">&lt;</span> Cronología <span aria-hidden="true">&gt;</span></h2><span>Hora CDMX</span></div>
+        <div class="panel journal">
+          <ol id="events"></ol>
+          <p class="empty" id="quiet" hidden>Aún no hay caídas ni recuperaciones registradas.</p>
+          <button class="action" id="more" hidden>Ver más eventos</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><div class="wrap"><span>Sondeos cada 5 minutos · Hora de Ciudad de México</span><a href="/status.json">Estado en JSON</a></div></footer>
+
+  <template id="row">
+    <div class="row grid">
+      <button class="name" aria-haspopup="dialog"></button>
+      <button class="alias"><svg aria-hidden="true"><use href="#server"/></svg><span></span></button>
+      <span class="latency"><svg aria-hidden="true" viewBox="0 0 56 20"><path/></svg><span></span></span>
+      <span class="uptime"></span>
+      <span class="state"></span>
+      <svg class="open" aria-hidden="true"><use href="#chevron"/></svg>
+    </div>
+  </template>
+
+  <dialog id="detail" aria-labelledby="site-name">
+    <div class="modal-heading">
+      <div>
+        <div id="site-group"></div>
+        <div class="site-title">
+          <h2 id="site-name"></h2>
+          <div id="site-id"><span>ID</span><code id="site-slug"></code></div>
+        </div>
+      </div>
+      <button class="square" id="dismiss" aria-label="Cerrar detalles" autofocus>
+        <svg aria-hidden="true"><use href="#close"/></svg>
+      </button>
+    </div>
+    <div class="details">
+      <span class="state" id="site-state"></span>
+      <span id="site-code"></span>
+      <span id="site-latency"></span>
+    </div>
+    <p id="checked"></p>
+    <details id="site-commands">
+      <summary>
+        <svg aria-hidden="true"><use href="#terminal"/></svg>
+        Comandos de terminal
+        <svg class="arrow" aria-hidden="true"><use href="#chevron"/></svg>
+      </summary>
+      <p>Copia el comando y ejecútalo desde el proyecto con acceso a AWS. Ajusta los valores de ejemplo antes de actualizar.</p>
+      <div id="command-list"></div>
+    </details>
+    <div class="periods" role="group" aria-label="Periodo de las gráficas">
+      <button data-window="day">24 h</button>
+      <button data-window="week">7 días</button>
+      <button data-window="month">30 días</button>
+      <button data-window="year">1 año</button>
+      <button data-window="all">Total</button>
+    </div>
+    <div id="charts"></div>
+    <p class="hint">Los promedios consideran solo los sondeos registrados. Horarios de CDMX.</p>
+  </dialog>
+</body>
+</html>
